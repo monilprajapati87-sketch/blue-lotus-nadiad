@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Blue Lotus Restro-Cafe | Smart Table QR Menu &amp; Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07111e;
+      --surface: #0e1d30;
+      --surface-2: #152842;
+      --border: rgba(212, 175, 55, 0.25);
+      --gold: #d4af37;
+      --gold-light: #f5df8c;
+      --blue-glow: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --veg: #22c55e;
+      --wa: #25D366;
+      --upi: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+      line-height: 1.45;
+    }
+    .preview-ribbon {
+      background: linear-gradient(90deg, #b45309, #f5df8c, #d4af37);
+      color: #07111e;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      padding: 6px 10px;
+      text-transform: uppercase;
+    }
+    .header {
+      background: radial-gradient(circle at top, rgba(56,189,248,0.16), rgba(212,175,55,0.10) 50%, var(--bg) 85%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 16px 16px;
+      text-align: center;
+    }
+    .resort-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold), #e0f2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .table-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .table-badge {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .table-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sticky-controls {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 17, 30, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      max-width: 820px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .diet-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 820px;
+      margin: 0 auto 8px;
+    }
+    .diet-row::-webkit-scrollbar { display: none; }
+    .diet-chip {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .diet-chip.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--veg);
+      color: #86efac;
+    }
+    .cat-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: linear-gradient(135deg, var(--gold), #b45309);
+      color: #07111e;
+      border-color: transparent;
+    }
+    .menu-wrap {
+      max-width: 820px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+    .sec-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      color: var(--gold-light);
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-count {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .item-info { flex: 1; }
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .veg-icon {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--veg);
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .veg-icon::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--veg);
+      border-radius: 50%;
+    }
+    .tag-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+    .tag-jain {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+    .item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .item-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .item-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .add-btn {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      background: transparent;
+      border: none;
+      color: var(--gold-light);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .qty-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 0 6px;
+      min-width: 22px;
+      text-align: center;
+    }
+    .cart-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: 796px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #10243e, #0a1729);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.85);
+      z-index: 90;
+    }
+    .cart-summary { font-size: 13px; font-weight: 700; color: var(--text); }
+    .cart-total { font-size: 16px; font-weight: 800; color: var(--gold-light); }
+    .view-cart-btn {
+      background: linear-gradient(135deg, var(--gold), #b45309);
+      color: #07111e;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 18, 0.88);
+      z-index: 150;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      background: var(--surface);
+      border-top: 1.5px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px 18px 28px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold-light); }
+    .close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13.5px;
+    }
+    .form-field {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      margin-top: 10px;
+      font-family: inherit;
+    }
+    .bill-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .bill-line { display: flex; justify-content: space-between; margin-bottom: 5px; color: var(--muted); }
+    .bill-grand { display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: var(--gold-light); padding-top: 6px; border-top: 1px dashed var(--border); }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 480px) { .action-grid { grid-template-columns: 1fr; } }
+    .btn-upi {
+      background: var(--upi);
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-wa {
+      background: var(--wa);
+      color: #052e16;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-ribbon">✨ LIVE DEMO PREVIEW — CUSTOM BUILT FOR BLUE LOTUS RESTRO-CAFE (NADIAD) ✨</div>
+
+  <header class="header">
+    <div class="resort-pill">🌊 VRINDAVAN RESORT • NADIAD–MAHEMDABAD ROAD • ⭐ 4.8★</div>
+    <div class="brand-title">BLUE LOTUS RESTRO-CAFE</div>
+    <p class="brand-sub">100% Pure Veg • Water-Body &amp; Outdoor Table QR Ordering • Zero App Download</p>
+    <div class="table-bar">
+      <span class="table-badge" id="activeTableBadge">📍 TABLE #04 (WATER-BODY)</span>
+      <select class="table-select" id="tableSelector" onchange="changeTable(this.value)">
+        <option value="TABLE #01 (INDOOR AC)">Switch: Table #01 (Indoor AC)</option>
+        <option value="TABLE #02 (INDOOR AC)">Switch: Table #02 (Indoor AC)</option>
+        <option value="TABLE #03 (GARDEN DECK)">Switch: Table #03 (Garden Deck)</option>
+        <option value="TABLE #04 (WATER-BODY)" selected>Switch: Table #04 (Water-Body)</option>
+        <option value="TABLE #05 (WATER-BODY)">Switch: Table #05 (Water-Body)</option>
+        <option value="TABLE #06 (GAZEBO LOUNGE)">Switch: Table #06 (Gazebo Lounge)</option>
+        <option value="TABLE #07 (POOL SIDE)">Switch: Table #07 (Pool Side)</option>
+        <option value="TABLE #08 (FAMILY CABANA)">Switch: Table #08 (Family Cabana)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="sticky-controls">
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search pizza, pav bhaji, sandwich, coffee, khichdi..." oninput="renderMenu()" />
+    </div>
+    <div class="diet-row">
+      <button class="diet-chip active" onclick="setPrep('Regular Veg', this)">🟢 Regular Veg</button>
+      <button class="diet-chip" onclick="setPrep('Jain Prep (No Onion/Garlic)', this)">🌿 Jain Prep</button>
+      <button class="diet-chip" onclick="setPrep('Swaminarayan Prep', this)">🙏 Swaminarayan</button>
+      <button class="diet-chip" onclick="setPrep('Extra Spicy', this)">🌶️ Extra Spicy</button>
+    </div>
+    <div class="cat-row" id="catBar"></div>
+  </div>
+
+  <div class="menu-wrap" id="menuContainer"></div>
+
+  <div class="cart-bar" id="cartBar">
+    <div>
+      <div class="cart-summary" id="cartSummaryText">0 Items • Table #04</div>
+      <div class="cart-total" id="cartTotalText">₹0</div>
+    </div>
+    <button class="view-cart-btn" onclick="openCart()">View Order &amp; Pay →</button>
+  </div>
+
+  <div class="modal-bg" id="cartModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Your Table Order Summary</h3>
+        <button class="close-btn" onclick="closeCart()">✕</button>
+      </div>
+      <div id="cartItemsList"></div>
+      <input type="text" class="form-field" id="guestName" placeholder="Guest Name (Optional)" />
+      <input type="text" class="form-field" id="kitchenNote" placeholder="Special Kitchen Note (e.g. Less spicy, serve starters first)..." />
+      <div class="bill-box">
+        <div class="bill-line"><span>Table Location</span><strong id="billTable">TABLE #04 (WATER-BODY)</strong></div>
+        <div class="bill-line"><span>Preparation Preference</span><strong id="billPrep">Regular Veg</strong></div>
+        <div class="bill-grand"><span>Total Payable</span><span id="billTotal">₹0</span></div>
+      </div>
+      <div class="action-grid">
+        <a class="btn-upi" id="upiPayBtn" href="#" onclick="triggerUpi()">💳 Pay Directly via UPI</a>
+        <button class="btn-wa" onclick="sendKitchenWhatsApp()">📲 Send Order to Kitchen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuData = [
+      { id: 1, cat: 'Wood-Fired & Artisanal Pizzas', name: 'Blue Lotus Signature Chilli Pizza', desc: 'House-special thin crust loaded with roasted bell peppers, jalapenos, bird-eye chilli & mozzarella.', price: 680, tag: 'Bestseller', jain: false },
+      { id: 2, cat: 'Wood-Fired & Artisanal Pizzas', name: 'Sundried Tomato & Basil Pesto Pizza', desc: 'Hand-stretched crust, aromatic basil pesto, sundried tomatoes, black olives & bocconcini.', price: 680, tag: 'Chef Special', jain: true },
+      { id: 3, cat: 'Wood-Fired & Artisanal Pizzas', name: 'Classic Margherita & Fresh Herb Pizza', desc: 'San Marzano style tomato concasse, double mozzarella & fresh garden basil.', price: 540, tag: 'Jain Available', jain: true },
+      { id: 4, cat: 'Wood-Fired & Artisanal Pizzas', name: 'Paneer Tikka & Charcoal Onion Pizza', desc: 'Smoky tandoori cottage cheese cubes, capsicum, mint drizzle & cheddar blend.', price: 640, tag: 'Popular', jain: false },
+
+      { id: 5, cat: 'Gourmet Sandwiches & Toasties', name: 'Three Cheese Chutney Club Sandwich', desc: 'Triple-layered toasted sourdough with cheddar, mozzarella, cream cheese & mint coriander chutney.', price: 290, tag: 'Must Try', jain: true },
+      { id: 6, cat: 'Gourmet Sandwiches & Toasties', name: 'Bombay Masala Grill Sandwich', desc: 'Classic Mumbai street-style spiced potato masala, veggies, sev & grilled buttery bread.', price: 260, tag: 'Classic', jain: false },
+      { id: 7, cat: 'Gourmet Sandwiches & Toasties', name: 'Exotic Veg & Pesto Panini', desc: 'Pressed Italian panini stuffed with zucchini, bell peppers, olives & basil pesto.', price: 320, tag: 'Jain Available', jain: true },
+
+      { id: 8, cat: 'Mumbai Street & Resort Mains', name: 'Royal Bombay Pav Bhaji', desc: 'Slow-mashed rich vegetable bhaji topped with white butter, served with 2 butter-toasted pav & onion.', price: 380, tag: 'Bestseller', jain: true },
+      { id: 9, cat: 'Mumbai Street & Resort Mains', name: 'Ghee Roasted Masala Dal Khichdi', desc: 'Comforting moong dal & basmati khichdi tempered with desi ghee, cumin, served with curd & papad.', price: 340, tag: 'Comfort Food', jain: true },
+      { id: 10, cat: 'Mumbai Street & Resort Mains', name: 'Paneer Lababdar & Garlic Naan Combo', desc: 'Velvety tomato-cashew gravy with soft malai paneer cubes, served with 2 butter/garlic naan.', price: 460, tag: 'Chef Special', jain: true },
+      { id: 11, cat: 'Mumbai Street & Resort Mains', name: 'Crispy Lotus Stem in Honey Chilli', desc: 'Wok-tossed lotus root chips glazed with sesame, honey & mild chilli sauce.', price: 360, tag: 'Signature', jain: true },
+
+      { id: 12, cat: 'Pastas & Continental Bowls', name: 'Pink Sauce Arrabbiata & Alfredo Penne', desc: 'Creamy fusion of tangy marinara and parmesan cheese sauce with exotic veggies & garlic bread.', price: 420, tag: 'Popular', jain: true },
+      { id: 13, cat: 'Pastas & Continental Bowls', name: 'Mexican Chipotle Rice & Bean Bowl', desc: 'Herb-cilantro rice topped with smoky chipotle veggies, salsa, sour cream & nacho crisps.', price: 410, tag: 'Jain Available', jain: true },
+
+      { id: 14, cat: 'Coolers, Shakes & Coffee', name: 'Traditional Punjabi Kesari Lassi', desc: 'Thick churned yogurt smoothie infused with saffron strands, cardamom & pistachio slivers.', price: 150, tag: 'Refreshing', jain: true },
+      { id: 15, cat: 'Coolers, Shakes & Coffee', name: 'Blue Lagoon Citrus Cooler', desc: 'Sparkling curacao-inspired blue citrus refresher with fresh mint & crushed ice.', price: 190, tag: 'House Special', jain: true },
+      { id: 16, cat: 'Coolers, Shakes & Coffee', name: 'Belgian Dark Chocolate Thick Shake', desc: 'Rich couverture chocolate blended with vanilla bean ice cream & choco chips.', price: 240, tag: 'Kids Favorite', jain: true },
+      { id: 17, cat: 'Coolers, Shakes & Coffee', name: 'Hazelnut Cold Coffee Frappe', desc: 'Double-shot espresso blended with roasted hazelnut syrup, chilled milk & whipped cream.', price: 220, tag: 'Bestseller', jain: true }
+    ];
+
+    let cart = {};
+    let activeCat = 'All';
+    let prepMode = 'Regular Veg';
+    let currentTable = 'TABLE #04 (WATER-BODY)';
+
+    (function initTableFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get('table');
+      if (t) {
+        const padded = t.padStart(2, '0');
+        currentTable = `TABLE #${padded}`;
+        document.getElementById('activeTableBadge').innerText = `📍 ${currentTable}`;
+      }
+    })();
+
+    function changeTable(val) {
+      currentTable = val;
+      document.getElementById('activeTableBadge').innerText = `📍 ${currentTable}`;
+      updateCartBar();
+    }
+
+    function setPrep(mode, btn) {
+      prepMode = mode;
+      document.querySelectorAll('.diet-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu();
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(menuData.map(i => i.cat))];
+      document.getElementById('catBar').innerHTML = cats.map(c => `
+        <button class="cat-btn ${activeCat === c ? 'active' : ''}" onclick="setCat('${c.replace(/'/g, "\'")}')">${c}</button>
+      `).join('');
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const isJainFilter = prepMode.includes('Jain') || prepMode.includes('Swaminarayan');
+      const filtered = menuData.filter(item => {
+        const matchCat = activeCat === 'All' || item.cat === activeCat;
+        const matchSearch = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+        const matchJain = !isJainFilter || item.jain;
+        return matchCat && matchSearch && matchJain;
+      });
+
+      const grouped = {};
+      filtered.forEach(item => {
+        if (!grouped[item.cat]) grouped[item.cat] = [];
+        grouped[item.cat].push(item);
+      });
+
+      const container = document.getElementById('menuContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center;color:var(--muted);padding:30px;">No matching dishes found.</p>`;
+        return;
+      }
+
+      container.innerHTML = Object.keys(grouped).map(cat => `
+        <div class="sec-title">
+          <span>${cat}</span>
+          <span class="sec-count">${grouped[cat].length} items</span>
+        </div>
+        ${grouped[cat].map(item => {
+          const qty = cart[item.id] || 0;
+          return `
+            <div class="item-card">
+              <div class="item-info">
+                <div class="item-top">
+                  <span class="veg-icon"></span>
+                  <span class="tag-pill">${item.tag}</span>
+                  ${item.jain ? '<span class="tag-pill tag-jain">Jain OK</span>' : ''}
+                </div>
+                <div class="item-name">${item.name}</div>
+                <div class="item-desc">${item.desc}</div>
+                <div class="item-price">₹${item.price}</div>
+              </div>
+              ${qty === 0
+                ? `<button class="add-btn" onclick="updateQty(${item.id}, 1)">+ ADD</button>`
+                : `<div class="qty-box">
+                    <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+                    <span class="qty-val">${qty}</span>
+                    <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                  </div>`
+              }
+            </div>
+          `;
+        }).join('')}
+      `).join('');
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateCartBar();
+    }
+
+    function getCartTotals() {
+      let count = 0, total = 0;
+      Object.keys(cart).forEach(id => {
+        const item = menuData.find(m => m.id == id);
+        if (item) {
+          count += cart[id];
+          total += item.price * cart[id];
+        }
+      });
+      return { count, total };
+    }
+
+    function updateCartBar() {
+      const { count, total } = getCartTotals();
+      const bar = document.getElementById('cartBar');
+      if (count > 0) {
+        bar.style.display = 'flex';
+        document.getElementById('cartSummaryText').innerText = `${count} Item${count > 1 ? 's' : ''} • ${currentTable}`;
+        document.getElementById('cartTotalText').innerText = `₹${total}`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    function openCart() {
+      const { count, total } = getCartTotals();
+      if (count === 0) return;
+      const list = document.getElementById('cartItemsList');
+      list.innerHTML = Object.keys(cart).map(id => {
+        const item = menuData.find(m => m.id == id);
+        return `
+          <div class="cart-row">
+            <div><strong>${item.name}</strong> × ${cart[id]}</div>
+            <div style="color:var(--gold-light);font-weight:700;">₹${item.price * cart[id]}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('billTable').innerText = currentTable;
+      document.getElementById('billPrep').innerText = prepMode;
+      document.getElementById('billTotal').innerText = `₹${total}`;
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').style.display = 'none';
+    }
+
+    function triggerUpi() {
+      const { total } = getCartTotals();
+      const upiUrl = `upi://pay?pa=9429227401@upi&pn=Blue%20Lotus%20Restro%20Cafe&am=${total}&cu=INR&tn=${encodeURIComponent(currentTable)}`;
+      window.location.href = upiUrl;
+    }
+
+    function sendKitchenWhatsApp() {
+      const { total } = getCartTotals();
+      const name = document.getElementById('guestName').value.trim();
+      const note = document.getElementById('kitchenNote').value.trim();
+      const lines = Object.keys(cart).map((id, idx) => {
+        const item = menuData.find(m => m.id == id);
+        return `${idx + 1}. ${item.name} × ${cart[id]} = ₹${item.price * cart[id]}`;
+      }).join('\n');
+
+      const msg = `🌊 *NEW TABLE ORDER — BLUE LOTUS RESTRO-CAFE*\n📍 *Location:* ${currentTable}${name ? `\n👤 *Guest:* ${name}` : ''}\n🥗 *Prep Mode:* ${prepMode}\n\n*Order Details:*\n${lines}\n\n💰 *Total Amount:* ₹${total}${note ? `\n📝 *Kitchen Note:* ${note}` : ''}`;
+      window.open(`https://wa.me/919429227401?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    renderCategories();
+    renderMenu();
+  </script>
+</body>
+</html>
